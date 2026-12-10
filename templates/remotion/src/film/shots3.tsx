@@ -10,6 +10,7 @@ import { EMO, G, walk } from '../engine/acting';
 import { CAST, crowd } from '../engine/cast';
 import { Big, CAP, Stamp, Tag } from '../engine/text';
 import { camAt, push } from './common';
+import { Fish, Heads } from './people';
 
 const GOLD = '#FFD07A';
 
@@ -46,6 +47,7 @@ export const Dawn: Shot = ({ start, end }) => {
         <Wreck y={150} n={14} seed={15} spread={1100} />
       </L>
       <L p={1.3} blur={4}><Plank x={-440} y={170} len={520} w={60} rot={-24} color="#3E2342" /><Plank x={470} y={210} len={460} w={54} rot={31} color="#3E2342" /></L>
+      <Heads tint="#4A2458" people={[{ x: 0.17, look: crowd(3), pose: { ...EMO.grieving, tear: 1, headTilt: 12, turn: 0.4 }, y: 0.82, s: 1.35 }, { x: 0.52, look: CAST.girlB, pose: { ...EMO.grieving, tear: 1, headTilt: -8 }, y: 0.86, s: 1.4 }, { x: 0.86, look: { ...crowd(6), hat: 'none' }, pose: { ...EMO.grieving, headTilt: -14, turn: -0.4 }, y: 0.81, s: 1.35 }]} />
       <Motes n={20} color="#FFD9B0" o={0.6} />
       <Big text="6,000+" sub="people dead" at={t6 - 3} y={0.08} count={[3000, 6000, 12]} suffix="+" color="#FFE3C0" />
     </Scene>
@@ -72,7 +74,7 @@ export const Wild: Shot = ({ start, end }) => {
         <Puppet look={{ ...CAST.joseph }} pose={{ ...EMO.determined, turn: 0.35, ...G.hips }} x={-130} y={80} s={0.96} frame={f} rim={GOLD} />
         <Puppet look={CAST.isaac} pose={{ ...EMO.determined, lhx: -52, lhy: -236, rhx: 66 + 40 * raise, rhy: -204 - 300 * raise, headTilt: -4 * raise, eyeY: -0.5 * raise, open: 0.25 * raise }} x={90} y={90} s={1.02} frame={f} rim={GOLD} handR={raise > 0.5 ? 'point' : 'relaxed'} />
       </L>
-      <L p={1.25} blur={2}><Crate x={-390} y={330} s={1.2} /><Barrel x={400} y={350} s={1.2} /></L>
+      <Heads people={[{ x: 0.14, look: crowd(1), pose: { ...EMO.determined, turn: 0.6, eyeY: -0.6, open: 0.3 }, y: 0.8 }, { x: 0.53, look: crowd(8), pose: { ...EMO.determined, eyeY: -0.7 }, y: 0.86 }, { x: 0.88, look: crowd(5), pose: { ...EMO.proud, turn: -0.6, eyeY: -0.6 }, y: 0.81 }]} />
       <Motes n={20} />
     </Scene>
   );
@@ -111,7 +113,7 @@ export const Build: Shot = ({ start, end }) => {
           <path d={`M-380,30 H-300 M-380,${30 - H * ruler} H-300 M-340,${30 - H * ruler} l-22,30 M-340,${30 - H * ruler} l22,30`} stroke="#FFF4DC" strokeWidth={10} strokeLinecap="round" fill="none" /></g>
         </g>
       </L>
-      <L p={1.25} blur={2}><Crate x={-360} y={340} s={1.1} /><Crate x={-200} y={380} /><Barrel x={360} y={350} s={1.2} /></L>
+      <Heads people={[{ x: 0.8, look: CAST.isaac, pose: { ...EMO.determined, turn: -0.7, eyeX: -0.8, eyeY: -0.7 }, y: 0.8 }, { x: 0.2, look: CAST.girlA, pose: { ...EMO.happy, turn: 0.6, eyeY: -0.8 }, y: 0.85 }]} />
       <Big text="17 FT" sub="sea wall" at={t17 - 3} y={0.08} count={[1, 17, 18]} suffix=" FT" />
     </Scene>
   );
@@ -146,6 +148,7 @@ export const Raise: Shot = ({ start, end }) => {
         <Puppet look={CAST.girlB} pose={{ ...EMO.happy, turn: 0.3, eyeY: -0.8, rhx: 80, rhy: -420 }} x={10} y={150 - sand * 0.7} s={0.62} frame={f} rim={GOLD} />
         {[-210, 215].map((x) => [0, 1].map((k) => f > tL && <path key={`${x}${k}`} d={`M${x + k * 46 - 23},${-440 - lift - ((f * 4 + k * 20) % 50)} l-26,32 h16 v38 h20 v-38 h16z`} fill="#FFD34E" stroke="#1E0C2E" strokeWidth={5} opacity={up < 0.98 ? 1 : 0} />))}
       </L>
+      <Heads people={[{ x: 0.84, look: crowd(3), pose: { ...EMO.happy, turn: -0.6, eyeY: -0.8 }, y: 0.82 }, { x: 0.16, look: CAST.girlC, pose: { ...EMO.happy, turn: 0.6, eyeY: -0.8, open: 0.4 }, y: 0.85 }]} />
       <Tag text="Raised on sand" at={tS - 4} x={0.5} y={0.15} />
     </Scene>
   );
@@ -155,7 +158,7 @@ export const Raise: Shot = ({ start, end }) => {
 export const Never: Shot = ({ start, end }) => {
   const { f, at, len } = useShot(start, end);
   const tNever = at(cue(10, 'never')), tNeed = at(cue(10, 'need'));
-  const cam = camAt(f, [[0, { x: -20, y: -380, w: 820, h: 1000 }], [tNever, { x: -40, y: -400, w: 880, h: 1080 }], [len, { x: 10, y: -480, w: 1180, h: 1450 }, E.soft]]);
+  const cam = camAt(f, [[0, { x: -20, y: -460, w: 820, h: 1000 }], [tNever, { x: -40, y: -480, w: 880, h: 1080 }], [len, { x: 10, y: -540, w: 1100, h: 1350 }, E.soft]]);
   const hit = at(cue(10, 'once')) + 4;
   const wx = kf(f, [[0, -760], [hit, -330, E.in], [hit + 22, -440, E.out], [tNeed - 4, -700], [tNeed + 18, -340, E.in], [len + 20, -460]]);
   const H = 400;
@@ -173,12 +176,14 @@ export const Never: Shot = ({ start, end }) => {
       <L>
         <Seawall x={20} y={40} w={1300} h={H} face={-1} />
         <Puppet look={{ ...CAST.isaac, hat: 'bowler' }} pose={{ ...(f > tNeed ? EMO.proud : EMO.warm), turn: f > tNeed + 10 ? 0 : -0.7, eyeX: f > tNeed + 10 ? 0 : -0.8, ...G.behind }} x={120} y={-H + 16} s={0.62} frame={f} rim={GOLD} />
+        <Puppet look={CAST.girlA} pose={{ ...EMO.happy, turn: -0.6, eyeX: -0.7, ...(f > tNeed ? { lhx: -120, lhy: -330 } : {}) }} x={235} y={-H + 16} s={0.5} frame={f + 5} rim={GOLD} />
+        <Puppet look={crowd(3)} pose={{ ...EMO.warm, turn: -0.5, eyeX: -0.6 }} x={335} y={-H + 16} s={0.56} frame={f + 9} rim={GOLD} />
         <Wave x={wx} y={40} h={330} k="clear" dir={1} len={1000} />
         <Splash x={-120} y={-170} at={hit} s={1.25} n={60} />
         <Splash x={-130} y={-150} at={tNeed + 18} s={0.8} />
         <Sea k="clear" y={20} rows={4} gap={90} amp={18} speed={1.4} foam={0.9} />
       </L>
-      <L p={1.3} blur={3}><Grass x={520} y={330} color="#3A2050" h={150} w={420} wind={0.1} /></L>
+      <Fish items={[[0.18, 0.85, 1.1, 1, '#FFB347'], [0.82, 0.89, 1.35, -1, '#FF7A59'], [0.42, 0.945, 0.8, 1, '#FFD36B']]} />
       <Stamp text="NEEDED." at={tNeed + 2} x={0.5} y={0.17} rot={-6} />
     </Scene>
   );

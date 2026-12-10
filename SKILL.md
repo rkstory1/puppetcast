@@ -31,12 +31,14 @@ one per video. Commands run inside the video folder unless they say `remotion/`.
    Ask "Shall I install these?", wait, then `bash SKILL/scripts/setup.sh install`. On a Mac without Homebrew the
    script prints the official command; it needs the user's password, so they run it themselves. Windows: use WSL.
 3. `bash SKILL/scripts/setup.sh demo` renders contact sheets of the demo film (the 1900 Galveston hurricane, 27
-   shots, estimated timing). Show them: this is what the style looks like.
+   shots, estimated timing). Show them: this is what the style looks like. A new video folder never contains the
+demo's shots, title or sounds: it starts with one placeholder shot.
 
 ## 1. Topic and titles (gate)
 Read `references/research.md`. `bash SKILL/scripts/setup.sh new 001-short-story` makes the folder. Search with
 `./py ytsearch.py "query" "query 2"`, fill `brief.md`, then show: why this story, 3 titles, the first spoken
-sentence, the length (Short 45 to 60 s, or long 3 to 10 min). Set `"format": "short"` or `"long"` in project.json.
+sentence, the length (Short 45 to 60 s, or long 3 to 10 min). Set `"format": "short"` or `"long"` and
+`"target_seconds"` in project.json.
 
 ## 2. Script (gate)
 Read `references/script.md`. Check every fact at a good source and log it in brief.md. Write `script.md`
@@ -45,11 +47,14 @@ Read `references/script.md`. Check every fact at a good source and log it in bri
 ## 3. Voice (gate)
 Ask which route, and give the cost of B first.
 - **A. Own voice (or any audio they have).** One file of the whole script, or one per part, into `voice/orig/`.
-- **B. ElevenLabs.** `./py script2tts.py && ./py tts.py --estimate` prints the characters (about 1 credit each).
+- **B. ElevenLabs.** `./py script2tts.py && ./py tts.py --estimate` prints the characters and the likely
+  credits (eleven_v3 has billed about half a credit per character; never more than one).
   After a yes: use the ElevenLabs connector if this Claude has one, or the user runs
   `export ELEVENLABS_API_KEY=...` in their terminal (never paste it in chat or write it into a file) and `./py tts.py`.
   Put the files in `voice/orig/` as 01.mp3, 02.mp3 ...
-Then `./py voice.py` (writes `voice/voice.wav` and the word timings) and `./py checkcues.py`. Read what it says it
+Narrators read at different speeds. Make part 01 first, check its length against `wpm`, and cut or add words
+before making the rest. Ask whether they want a male or female narrator and check the voice's name.
+Then `./py voice.py` (add `--fit 50` to shorten long pauses and speed up, 15% at most, toward a 50 s video; writes `voice/voice.wav` and the word timings) and `./py checkcues.py`. Read what it says it
 heard differently: names are often only spelled differently; a real misread means that line needs a new take.
 You can start step 4 before the voice exists with `./py est-timeline.py`.
 
@@ -57,11 +62,12 @@ You can start step 4 before the voice exists with `./py est-timeline.py`.
 Read `references/shots.md` and `references/kit.md`, and `references/lessons.md` before drawing anything.
 - The film is `remotion/src/film/Video.tsx`: one list of `[Shot, start]`. A shot runs until the next one starts.
   Starts come from the voice: `ps(n)` (part n begins) or `cue(n, 'word')`.
-- The demo's shots (`shots1.tsx` to `shots3.tsx`) are the worked example. Replace them with this story's own sets
-  and acting. Do not ship the demo's scenes in a new video.
+- A new folder has `film/Video.tsx` and `film/shots.tsx` with one placeholder shot. The worked example is the demo
+  film in `SKILL/templates/remotion/src/film/` (`shots1.tsx` to `shots3.tsx`, `people.tsx`): read it, then draw
+  this story's own sets and acting. Do not ship the demo's scenes in a new video.
 - A new shot every 2 to 4 seconds; inside it something new lands on its spoken word.
-- **Look gate:** build the first 10 to 15 s, show stills, ask "Is this the look?"
-- Check: `./py checkcues.py`, then
+- **Look gate:** build the first 10 to 15 s, `./py stills.py first 15`, show the sheet, ask "Is this the look?"
+- Check: `./py stills.py shots` (one still per shot), then one every 2 s:
   `cd remotion && node stills.mjs Short 0.5 out/s2 $(seq 1 2 55) && cd .. && bash sheet.sh remotion/out/s2`
   (`Long` for 16:9). Read every sheet at full size. Fix empty, flat, overlapping or cut-off frames. Do two passes.
 - Real people are drawn as simple period cartoon figures only when the story is historical and treats them with
@@ -91,6 +97,8 @@ the final file, read them once more, fill `upload.md` and show it. The user watc
 | `scripts/voice.py`, `est-timeline.py` | word timings from the real voice, or an estimate |
 | `scripts/checkcues.py`, `sheet.sh`, `flicker.py` | cue and shot order check; contact sheets; one-frame flash check |
 | `scripts/sfx.py`, `mix.py`, `voiceband.py` | synthesised sounds; the -14 LUFS mix; music check |
+| `scripts/stills.py` | stills and sheets of the opening, or one per shot |
 | `scripts/srt.py`, `finish.sh`, `grain.py` | captions; final file; the paper texture |
 | `templates/remotion/src/engine/` | the rig, acting, camera planes, sky, sea, weather, sets, captions and cards |
-| `templates/remotion/src/film/` | the demo film |
+| `templates/remotion/src/film/`, `templates/demo/` | the demo film and its script and sound list |
+| `templates/starter/`, `templates/project/` | what a new video starts with |

@@ -3,7 +3,7 @@ and previewed before any voice exists. voice.py replaces it with the real timing
 import json, re
 s = open('script.md').read(); cfg = json.load(open('project.json'))
 parts = [(int(n), re.sub(r'\[[a-z ]+\]\s*', '', b).split()) for n, b in re.findall(r'### (\d+) [^\n]*\n```\n(.*?)\n```', s, re.S)]
-WPM, INTRO, TAIL = cfg.get('wpm', 170), cfg.get('intro', 0.15), cfg.get('tail', 1.4)
+WPM, INTRO, TAIL = cfg.get('wpm', 155), cfg.get('intro', 0.15), cfg.get('tail', 1.4)
 norm = lambda w: re.sub(r'[^a-z0-9]', '', w.lower())
 out, t = [], INTRO
 for n, ws in parts:

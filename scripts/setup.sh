@@ -2,7 +2,7 @@
 # puppetcast setup.
 #   setup.sh check             what is installed and what is missing (changes nothing)
 #   setup.sh install           installs what is missing: Node, ffmpeg, Python packages, Remotion and its browser
-#   setup.sh new 001-my-story  a new video folder in the workspace, ready to work in (it starts as the demo film)
+#   setup.sh new 001-my-story  a new, empty video folder in the workspace (one placeholder shot, no demo content)
 #   setup.sh demo              the demo film as a project, rendered as contact sheets of stills on an estimated
 #                              timeline (proves the install works and shows the style; no voice needed)
 # Shared installs live in ~/.puppetcast (Python venv and Remotion node_modules, installed once for every video).
@@ -77,8 +77,15 @@ new() {
   mkdir -p "$D"/{voice/orig,music,sfx,out,remotion/public}
   cp -R "$SKILL/templates/project/." "$D/"
   cp "$SKILL"/scripts/*.py "$SKILL"/scripts/finish.sh "$SKILL"/scripts/sheet.sh "$D/"
-  cp -R "$SKILL/templates/remotion/src" "$D/remotion/src"
   cp "$SKILL"/templates/remotion/{package.json,render.mjs,stills.mjs,tsconfig.json} "$D/remotion/"
+  SRC="$SKILL/templates/remotion/src"
+  if [ "$2" = demo ]; then cp -R "$SRC" "$D/remotion/src"; cp "$SKILL"/templates/demo/{project.json,script.md} "$D/"
+  else   # a clean video: the engine and a one-shot starter, none of the demo film
+    mkdir -p "$D/remotion/src/film"
+    cp "$SRC"/{index.ts,Root.tsx,theme.json,timeline.json} "$D/remotion/src/"
+    cp -R "$SRC/engine" "$D/remotion/src/engine"
+    cp "$SRC/film/CastTest.tsx" "$SKILL"/templates/starter/film/*.tsx "$D/remotion/src/film/"
+  fi
   ln -s "$KIT/node_modules" "$D/remotion/node_modules"
   printf '#!/bin/sh\nexec "%s" "$@"\n' "$VENV/bin/python" > "$D/py"; chmod +x "$D/py" "$D"/*.sh
   "$VENV/bin/python" - "$D" "$NAME" "$HOME_DIR/channel.json" <<'PY'
@@ -95,11 +102,12 @@ if os.path.exists(ch):
 json.dump(p, open(f'{d}/project.json', 'w'), indent=1)
 PY
   (cd "$D" && ./py grain.py >/dev/null)
+  [ "$2" = demo ] || (cd "$D" && ./py est-timeline.py >/dev/null)
   echo "$D"
 }
 
 demo() {
-  D=$(new "${1:-000-demo}" | tail -1)
+  D=$(new "${1:-000-demo}" demo | tail -1)
   cd "$D"
   ./py est-timeline.py && ./py checkcues.py
   cd remotion && node stills.mjs Short 0.5 out/demo $(seq 1 2 55) >/dev/null

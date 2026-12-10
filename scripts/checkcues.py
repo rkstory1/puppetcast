@@ -25,5 +25,6 @@ for name, expr in re.findall(r"\[\s*(\w+)\s*,\s*([^\[\]]+?)\s*\]", body):
 for (a, ta), (b, tb) in zip(starts, starts[1:]):
     if tb <= ta: bad += 1; print(f'ORDER: {b} starts at {tb:.2f} s, before or with {a} at {ta:.2f} s')
     elif tb - ta < 1.2: print(f'short shot: {a} lasts {tb - ta:.2f} s')
+import os; os.makedirs('remotion/out', exist_ok=True); json.dump({'end': TL['end'], 'shots': starts}, open('remotion/out/shots.json', 'w'))
 print(f'{n_cues} cues, {len(starts)} shots, {"all found, in order" if not bad else str(bad) + " problems"}' + (' (ESTIMATED timeline)' if TL.get('estimated') else ''))
 raise SystemExit(1 if bad else 0)

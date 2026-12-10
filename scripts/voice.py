@@ -1,6 +1,7 @@
-"""voice.py [audio file(s)] -> voice/voice.wav + remotion/src/timeline.json (every word with its time).
+"""voice.py [audio file(s)] [--fit SECONDS] -> voice/voice.wav + remotion/src/timeline.json (every word with its time).
 Takes the user's own recording or any text-to-speech audio: ONE file with the whole script, or one file per part
-(voice/orig/01.mp3, 02.mp3 ...). With no argument it looks in voice/orig/. The audio itself is not changed.
+(voice/orig/01.mp3, 02.mp3 ...). With no argument it looks in voice/orig/. The audio itself is not changed unless you pass
+--fit: then long pauses are shortened and the voice is sped up (15% at most) toward a video of that many seconds.
 Words are found with faster-whisper on this computer, then matched to the script's own spelling, so captions and
 every cue('...') read like the script. Prints what did not match, to spot a misread line.
 MODEL=small.en by default; for another language set MODEL=large-v3-turbo and WLANG=hi / es / ..."""
@@ -8,7 +9,10 @@ import sys, os, re, json, glob, difflib, subprocess
 import numpy as np
 
 AUDIO = ('.mp3', '.wav', '.m4a', '.aac', '.flac', '.ogg')
-files = sys.argv[1:] or sorted(f for f in glob.glob('voice/orig/*') if f.lower().endswith(AUDIO))
+argv = sys.argv[1:]; fit = None
+if '--fit' in argv:
+    i = argv.index('--fit'); fit = float(argv[i + 1]); del argv[i:i + 2]
+files = argv or sorted(f for f in glob.glob('voice/orig/*') if f.lower().endswith(AUDIO))
 if not files: raise SystemExit('no audio: put the voice in voice/orig/ or pass the file path')
 s = open('script.md').read()
 blocks = re.findall(r'### (\d+) [^\n]*\n```\n(.*?)\n```', s, re.S)
@@ -21,6 +25,16 @@ ins = sum((['-i', f] for f in files), [])
 flt = ''.join(f'[{i}:a]aresample=48000,aformat=channel_layouts=mono,apad=pad_dur={0.25 if i < len(files) - 1 else 0}[a{i}];' for i in range(len(files)))
 flt += ''.join(f'[a{i}]' for i in range(len(files))) + f'concat=n={len(files)}:v=0:a=1[o]'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', *ins, '-filter_complex', flt, '-map', '[o]', 'voice/voice.wav'], check=True)
+if fit:
+    def length(p): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], capture_output=True, text=True, check=True).stdout)
+    def filt(af, out): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'voice/voice.wav', '-af', af, out], check=True); os.replace(out, 'voice/voice.wav')
+    was = length('voice/voice.wav')
+    filt('silenceremove=stop_periods=-1:stop_duration=0.35:stop_threshold=-45dB:stop_silence=0.3', 'voice/fit.wav')
+    want = max(1.0, fit - INTRO - TAIL)
+    tempo = min(1.15, max(1.0, length('voice/voice.wav') / want))
+    if tempo > 1.005: filt(f'atempo={tempo:.3f}', 'voice/fit.wav')
+    now = length('voice/voice.wav')
+    print(f'fit: voice {was:.1f} s -> {now:.1f} s (tempo {tempo:.2f})' + (f'; still over the target, cut about {now - want:.0f} s of script' if now > want + 1.5 else ''))
 a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', 'voice/voice.wav', '-ar', '16000', '-f', 'f32le', '-'], capture_output=True).stdout, np.float32)
 dur = len(a) / 16000
 from faster_whisper import WhisperModel

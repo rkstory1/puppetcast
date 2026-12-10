@@ -31,3 +31,11 @@
 - render.mjs renders in segments and flash-checks each; `RESUME=1` continues a stopped run.
 - On a 16 GB computer keep CONC at 3 or lower.
 - ffmpeg builds often lack drawtext: draw labels in the film, not in ffmpeg.
+
+## From the demo's second pass and the first test run
+- A stretch of only water and houses reads as empty: put someone acting in almost every line (faces at lit windows,
+  people holding on or wading, a close reaction). In deaths and floods, show the living, never bodies.
+- The strip under the captions must not be bare floor or water: crop the camera, or fill it (people seen close,
+  floating things in a flood, fish in a calm sea).
+- Music at `music_lufs` -27 was close to inaudible once ducked under the voice; -23 sits well under and is heard.
+- Credits: eleven_v3 billed 292 for 573 characters. Narration speed ranged from 120 to 158 words a minute.

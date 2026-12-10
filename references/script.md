@@ -1,6 +1,6 @@
 # Script
 
-- Short (45 to 60 s): 130 to 170 words, 8 to 10 parts, one idea per part. Long: parts of 8 to 25 s.
+- Short (45 to 60 s): 110 to 150 words (words = seconds x wpm / 60, wpm in project.json), 8 to 10 parts, one idea per part. Long: parts of 8 to 25 s.
 - Format: `### NN Title` then a fenced block. A direction tag like [serious] is allowed at the start of a block.
 - Short spoken sentences, numbers written the way they are said, no long dashes.
 - Every part should give the animator something to show: a person doing something, a place changing, a number.

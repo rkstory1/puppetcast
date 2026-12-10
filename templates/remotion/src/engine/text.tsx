@@ -80,10 +80,15 @@ export const Big: React.FC<{ text: string; sub?: string; at: number; out?: numbe
   const { f, W, H, portrait } = useBox();
   const k = pop(f, at, 9) * (1 - clamp((f - out) / 6));
   if (k <= 0) return null;
-  const sz = size ?? (portrait ? 250 : 210);
+  // never wider or lower than the frame: shrink long text, then pull the centre in
+  const longest = count ? (prefix + Math.round(count[1]).toLocaleString('en-US') + suffix) : text;
+  const sz = Math.min(size ?? (portrait ? 250 : 210), (W * 0.94) / (longest.length * 0.62 + 0.12));
+  const half = (longest.length * 0.62 + 0.12) * sz / 2;
+  const cx = Math.min(W - half - 20, Math.max(half + 20, W * (x ?? 0.5)));
+  const top = Math.min(H * (y ?? 0.08), H - sz * 1.7);
   const shown = count ? prefix + Math.round(count[0] + (count[1] - count[0]) * (1 - Math.pow(1 - clamp((f - at) / (count[2] ?? 22)), 3))).toLocaleString('en-US') + suffix : text;
   return (
-    <div style={{ position: 'absolute', left: W * (x ?? 0.5), top: H * (y ?? 0.08), transform: `translate(-50%,0) scale(${k})`, textAlign: 'center', whiteSpace: 'nowrap' }}>
+    <div style={{ position: 'absolute', left: cx, top, transform: `translate(-50%,0) scale(${k})`, textAlign: 'center', whiteSpace: 'nowrap' }}>
       <div style={{ fontFamily: DISP, fontSize: sz, lineHeight: 1.1, color, WebkitTextStroke: `${sz * 0.12}px ${INK}`, paintOrder: 'stroke fill', textShadow: `0 ${sz * 0.07}px 0 rgba(30,12,46,0.55)` }}>{shown}</div>
       {sub && <div style={{ display: 'inline-block', fontFamily: CAP, fontWeight: 800, fontSize: portrait ? 52 : 44, color: '#FFF4DC', background: INK, borderRadius: 16, padding: '0 30px', marginTop: 4, textTransform: 'uppercase', letterSpacing: 3 }}>{sub}</div>}
     </div>
@@ -95,9 +100,13 @@ export const Stamp: React.FC<{ text: string; at: number; out?: number; x?: numbe
   const { f, W, H, portrait } = useBox();
   if (f < at || f >= out) return null;
   const d = f - at, k = d < 5 ? 2.4 - 1.4 * (d / 5) : 1;
-  const sz = size ?? (portrait ? 128 : 112);
+  const wide = text.length * 0.68 + 0.8;   // width in font sizes: letters, padding, border
+  const sz = Math.min(size ?? (portrait ? 128 : 112), (W * 0.92) / wide);
+  const half = wide * sz / 2 + sz * 0.2;   // room for the tilt
+  const tall = sz * 0.9 + half * Math.abs(Math.sin((rot * Math.PI) / 180));
+  const cx = Math.min(W - half, Math.max(half, W * x)), cy = Math.min(H - tall, Math.max(tall, H * y));
   return (
-    <div style={{ position: 'absolute', left: W * x, top: H * y, transform: `translate(-50%,-50%) scale(${k}) rotate(${rot}deg)`, opacity: clamp(d / 3), whiteSpace: 'nowrap' }}>
+    <div style={{ position: 'absolute', left: cx, top: cy, transform: `translate(-50%,-50%) scale(${k}) rotate(${rot}deg)`, opacity: clamp(d / 3), whiteSpace: 'nowrap' }}>
       <div style={{ fontFamily: DISP, fontSize: sz, color, border: `${sz * 0.1}px solid ${color}`, borderRadius: 24, padding: `0 ${sz * 0.3}px`, background: 'rgba(255,244,220,0.95)', boxShadow: `0 14px 0 rgba(30,12,46,0.35)` }}>{text}</div>
     </div>
   );

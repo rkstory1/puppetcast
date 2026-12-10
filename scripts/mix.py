@@ -2,7 +2,7 @@
 Reads project.json:
   "beds": [{"name": "rain", "from": "4:then", "to": "7:thirty-two", "db": -32}]   looped, 0.6 s fades
   "sfx":  [{"name": "thunder", "at": "4:1900", "off": 0.1, "db": -16}]          db = peak level before the master
-  "music": "music/song.mp3"  (optional, your own file)   "music_lufs": -27        ducked under the voice
+  "music": "music/song.mp3"  (optional, your own file)   "music_lufs": -23        ducked under the voice
 A time is seconds, or "part:word" / "part:word:2" (third time that word is said in the part), as cue() in the film.
 "file": "path.wav" instead of "name" plays your own sound."""
 import json, os, re, subprocess
@@ -53,7 +53,7 @@ mus = cfg.get('music') or ''
 if mus:
     if not os.path.exists(mus): raise SystemExit(f'music file not found: {mus}')
     i = add(mus, ('-stream_loop', '-1'))
-    g = cfg.get('music_lufs', -27) - lufs(mus)
+    g = cfg.get('music_lufs', -23) - lufs(mus)
     f.append(f'[{i}:a]{FMT},atrim=0:{END},volume={g:.2f}dB,afade=t=in:d=1,afade=t=out:st={END - 2.5:.2f}:d=2.5[mu0]')
     f.append('[vs]asplit=2[vs1][vs2]')
     f.append('[mu0][vs1]sidechaincompress=threshold=0.02:ratio=4:attack=20:release=700[mu]')

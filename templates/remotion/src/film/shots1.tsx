@@ -10,6 +10,7 @@ import { EMO, G, nod, run, walk } from '../engine/acting';
 import { CAST, crowd } from '../engine/cast';
 import { Big, CAP, DISP, DateCard, NameCard, SERIF, Stamp, Tag } from '../engine/text';
 import { camAt, push } from './common';
+import { Fish, Float, Heads } from './people';
 
 const GOLD = '#FFE0A0';
 
@@ -160,6 +161,7 @@ export const Name: Shot = ({ start, end }) => {
       <Office f={f} />
       <L><Puppet look={CAST.isaac} pose={pose} x={0} y={30} s={1.06} frame={f} rim={GOLD} handR="fist" /></L>
       <Motes n={22} o={0.55} />
+      <Heads people={[{ x: 0.1, look: crowd(1), pose: { ...EMO.warm, turn: 0.8, eyeX: 0.9, eyeY: -0.6 }, y: 0.83 }, { x: 0.92, look: crowd(4), pose: { ...EMO.happy, turn: -0.8, eyeX: -0.9, eyeY: -0.6 }, y: 0.84 }]} />
       <NameCard name="ISAAC CLINE" sub="Weather chief, Galveston" at={tI - 2} />
     </Scene>
   );
@@ -219,6 +221,7 @@ export const NoWall: Shot = ({ start, end }) => {
         <Puppet look={crowd(5)} pose={woman} x={-70} y={100} s={0.98} frame={f} rim="#FFC06A" handR="point" />
       </L>
       <L p={1.3} blur={3}><Grass x={440} y={290} color="#4A2350" h={190} w={460} wind={0.25} /><Barrel x={300} y={330} s={1.2} tint="#6A3F6E" k={0.35} /><Grass x={-500} y={320} color="#4A2350" h={170} w={340} seed={22} wind={0.25} /></L>
+      <Heads people={[{ x: 0.8, look: CAST.isaac, pose: { ...EMO.proud, turn: -0.8, eyeX: -0.9 }, y: 0.8 }, { x: 0.12, look: crowd(7), pose: { ...EMO.worried, turn: 0.6 }, y: 0.84 }]} />
       <Tag text="Sea wall" at={tWall + 2} out={tNever} x={0.72} y={0.22} bg="#CFF3FF" />
       <Stamp text="NEVER BUILT" at={tNever + 8} x={0.5} y={0.22} />
     </Scene>
@@ -240,6 +243,7 @@ export const Map: Shot = ({ start, end }) => {
         {f > tIs && <circle cx={20} cy={-90} r={40 + ((f - tIs) % 24) * 12} fill="none" stroke="#FFF2B0" strokeWidth={10} opacity={1 - ((f - tIs) % 24) / 24} />}
       </L>
       <L p={1.25}><Cloud k="morning" x={-620 - f * 3} y={-380} s={1.3} o={0.85} /><Cloud k="morning" x={640 + f * 3} y={380} s={1.5} o={0.85} /></L>
+      <Fish items={[[0.16, 0.85, 1, 1, '#FFB347'], [0.8, 0.9, 1.2, -1, '#FF7A59'], [0.4, 0.95, 0.75, 1, '#FFD36B']]} />
       <Tag text="Galveston Island" at={tIs - 3} x={0.5} y={0.17} />
     </Scene>
   );
@@ -250,7 +254,7 @@ export const Low: Shot = ({ start, end }) => {
   const { f, at, len } = useShot(start, end);
   const { portrait } = useAspect();
   const tNine = at(cue(3, 'nine'));
-  const cam = push(f, len, { x: -10, y: -210, w: 780, h: 980 }, { x: 0, y: -200, w: 700, h: 880 });
+  const cam = push(f, len, { x: -10, y: -330, w: 780, h: 980 }, { x: 0, y: -310, w: 700, h: 880 });
   const grow = ramp(f, tNine - 8, tNine + 8, E.out);
   const pose = kfPose(f, [[0, { ...EMO.neutral, turn: -0.5, eyeX: -0.7, eyeY: 0.4 }], [tNine - 4, { turn: 0, eyeX: 0, eyeY: 0 }], [tNine + 8, { ...EMO.worried, shrug: 1, lhx: -128, lhy: -282, rhx: 128, rhy: -282 }, E.back]]);
   return (
@@ -270,8 +274,9 @@ export const Low: Shot = ({ start, end }) => {
           <path d={`M-46,${-208 * grow} h92 M-46,0 h92`} stroke="#B5303A" strokeWidth={9} strokeLinecap="round" />
         </g>
         <path d={`M-250,${-168} H${-250 + 160 * grow}`} stroke="#B5303A" strokeWidth={6} strokeDasharray="14 12" />
-        <text x={-170} y={104} textAnchor="middle" fontFamily={CAP} fontWeight={800} fontSize={46} fill="#E9FFFB">sea level</text>
+        <text x={-112} y={-8} textAnchor="middle" fontFamily={CAP} fontWeight={800} fontSize={46} fill="#E9FFFB">sea level</text>
       </L>
+      <Fish items={[[0.14, 0.84, 1.1, 1, '#FFB347'], [0.8, 0.9, 1.3, -1, '#FF7A59'], [0.38, 0.95, 0.8, 1, '#FFD36B']]} />
       <Big text="9 FT" sub="highest spot: under" at={tNine - 3} y={0.09} x={portrait ? 0.5 : 0.19} />
     </Scene>
   );
@@ -302,6 +307,7 @@ export const Date_: Shot = ({ start, end }) => {
         {f > t19 - 10 && <g transform={`translate(${-60 - (f - t19 + 10) * 17},${-440 - Math.sin((f - t19 + 10) / 6) * 90}) rotate(${-(f - t19) * 21})`}><ellipse rx={78} ry={15} fill="#EBCB86" stroke="#3a1c22" strokeWidth={4} /><path d="M-40,-4 C-40,-56 40,-56 40,-4Z" fill="#EBCB86" stroke="#3a1c22" strokeWidth={4} /><path d="M-40,-14 h80" stroke="#C8324A" strokeWidth={10} /></g>}
       </L>
       <Wind amount={dark} o={dark} />
+      <Heads people={[{ x: 0.82, look: crowd(2), pose: { ...(dark > 0.5 ? EMO.scared : EMO.worried), turn: -0.5, eyeY: -0.9 }, y: 0.82 }, { x: 0.14, look: crowd(1), pose: { ...(dark > 0.5 ? EMO.shocked : EMO.warm), turn: 0.5, eyeY: -0.9 }, y: 0.85 }]} />
       <Lightning at={[t19 + 4]} x={0.82} />
       <DateCard month="SEPT" day="8" year="1900" at={t8 - 12} />
     </Scene>
@@ -332,6 +338,7 @@ export const SeaIn: Shot = ({ start, end }) => {
         <Splash x={-20} y={110} at={tIn} s={1.2} />
         <Splash x={300} y={0} at={tIn + 5} s={0.9} />
       </L>
+      <Float items={[[0.78, 0.87, 'barrel', 1.2], [0.22, 0.91, 'hat', 1.2]]} speed={4} />
       <Wind amount={1.3} />
       <Rain amount={0.75} slant={0.55} />
       <Lightning at={[tIn - 1]} x={0.2} />
